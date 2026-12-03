@@ -1,6 +1,7 @@
 /*
 csc-134
 Gomez.R
+gold
 */
 
 // Text adventure 
@@ -9,10 +10,6 @@ Gomez.R
 #include <iostream>
 #include <string>
 using namespace std;
-
-// ============================================================
-// PART 1: ENUMS (names for numbers)
-// ============================================================
 
 enum Direction {
     NORTH,
@@ -52,9 +49,7 @@ enum Item {
 const int IN_INVENTORY = -1;
 
 int main() {
-    // ============================================================
-    // PART 2: ROOM & ITEM DATA (parallel arrays)
-    // ============================================================
+  
 
     string roomNames[NUM_ROOMS] = {
         "Entrance Hall",
@@ -88,12 +83,7 @@ int main() {
         BASEMENT
     };
 
-    // ============================================================
-    // PART 3: THE MAP (a 2D array)
-    // connections[from_room][direction] holds the room you reach.
-    // The value -1 means "no exit".
-    // ============================================================
-
+   
     int connections[NUM_ROOMS][NUM_DIRECTIONS];
 
     for (int i = 0; i < NUM_ROOMS; i++) {
@@ -116,9 +106,6 @@ int main() {
     connections[WINDOW][WEST]         = STUDY;
     connections[WINDOW][GETOUT]       = EXIT;
 
-    // ============================================================
-    // PART 4: GAME STATE
-    // ============================================================
 
     int currentRoom = ENTRANCE_HALL;
     bool gameRunning = true;
@@ -127,9 +114,6 @@ int main() {
     cout << "Type a direction (north/n, east/e, south/s, west/w, get out/out)," << endl;
     cout << "'take <item>' (or pick up/grab/get), 'inventory', 'help', or 'quit'." << endl;
 
-    // ============================================================
-    // PART 5: THE GAME LOOP
-    // ============================================================
 
     while (gameRunning) {
         // Step 1: show the room, items, and exits.
