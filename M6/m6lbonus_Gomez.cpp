@@ -1,22 +1,9 @@
 /*
 csc-134
-gold
 Gomez.R
 */
 
-// m6lab2_0002.cpp  -  Text adventure starter, version 2
-//
-// You will use: enums, arrays, parallel arrays, a 2D array, and a game loop.
-//
-// HOW TO READ THE COMMENTS
-//   EDIT:  change this line to make the game your own.
-//   KEEP:  the game needs this line as it is.
-//   TRY:   a question. Predict the answer. Then run the program to check.
-//   AI:    reserved for you. Use it to cite AI help, as the assignment says.
-//
-// Compile and run:
-//   g++ -std=c++17 -Wall -Wextra m6lab2_0002.cpp -o adv
-//   ./adv
+// Text adventure 
 
 #include <cctype>
 #include <iostream>
