@@ -1,67 +1,130 @@
-#include <fstream>
 #include <iostream>
+#include <string>
+#include <termios.h>
+#include <unistd.h>
 
 // Prototypes
 void pixelColor(int x, int y, int moonX, int theme, int& r, int& g, int& b);
+void previewInTerminal(int moonX, int theme);
+void clearScreen();
+int readMenuKey();
 
 int main() {
-    const int WIDTH = 320;
-    const int HEIGHT = 320;
-
     int moonX = 250;
-    int theme = 1;
+    int theme = 2; // 1 = Classic Midnight, 2 = Cyberpunk Neon, 3 = Blood Moon
+    int selected = 0;
+    const int NUM_OPTIONS = 4;
+    bool running = true;
 
-    std::cout << "=== Night City Skyline Generator ===\n";
-    std::cout << "Enter moon X position (40 to 280, default 250): ";
-    if (!(std::cin >> moonX)) {
-        moonX = 250;
-    }
-    if (moonX < 40) moonX = 40;
-    if (moonX > 280) moonX = 280;
+    const std::string themeNames[4] = {
+        "", "Classic Midnight", "Cyberpunk Neon", "Blood Moon"
+    };
 
-    std::cout << "Choose a theme:\n";
-    std::cout << "  1 = Classic Midnight\n";
-    std::cout << "  2 = Cyberpunk Neon\n";
-    std::cout << "  3 = Blood Moon\n";
-    std::cout << "Selection (1-3): ";
-    if (!(std::cin >> theme) || theme < 1 || theme > 3) {
-        theme = 1;
-    }
+    while (running) {
+        clearScreen();
 
-    std::ofstream out("output.ppm");
-    if (!out) {
-        std::cerr << "Error: Could not open output.ppm for writing.\n";
-        return 1;
-    }
+        // 1. Live retro pixel-art banner
+        previewInTerminal(moonX, theme);
 
-    // PPM P3 header
-    out << "P3\n";
-    out << WIDTH << " " << HEIGHT << "\n";
-    out << "255\n";
+        // 2. Interactive menu
+        std::string options[NUM_OPTIONS] = {
+            "Start Game",
+            "Sky Theme: " + themeNames[theme],
+            "Moon Position: " + std::to_string(moonX),
+            "Quit"
+        };
 
-    // Generate each pixel row by row
-    for (int y = 0; y < HEIGHT; ++y) {
-        for (int x = 0; x < WIDTH; ++x) {
-            int r = 0, g = 0, b = 0;
-            pixelColor(x, y, moonX, theme, r, g, b);
-            out << r << " " << g << " " << b << "\n";
+        std::cout << "========================================\n";
+        std::cout << "          NIGHT CITY: MAIN MENU         \n";
+        std::cout << "========================================\n";
+
+        for (int i = 0; i < NUM_OPTIONS; ++i) {
+            if (i == selected) {
+                std::cout << "  \033[1;36m> " << options[i] << " <\033[0m\n";
+            } else {
+                std::cout << "    " << options[i] << "\n";
+            }
+        }
+
+        std::cout << "----------------------------------------\n";
+        std::cout << " [W/S or Arrows] Move   [Enter] Select\n";
+
+        // 3. Read single keypress (no Enter needed to move)
+        int key = readMenuKey();
+
+        if (key == 1) { // Up
+            selected = (selected - 1 + NUM_OPTIONS) % NUM_OPTIONS;
+        } else if (key == 2) { // Down
+            selected = (selected + 1) % NUM_OPTIONS;
+        } else if (key == 3) { // Enter
+            if (selected == 0) {
+                clearScreen();
+                std::cout << "=== STARTING GAME ===\n\n";
+                std::cout << "(Drop your game loop function right here!)\n\n";
+                std::cout << "Press Enter to return to the main menu...";
+                std::cin.get();
+            } else if (selected == 1) {
+                theme = (theme % 3) + 1;
+            } else if (selected == 2) {
+                moonX += 50;
+                if (moonX > 280) moonX = 40;
+            } else if (selected == 3) {
+                running = false;
+            }
         }
     }
 
-    out.close();
-    std::cout << "Generated output.ppm successfully.\n";
+    clearScreen();
+    std::cout << "Thanks for playing!\n";
     return 0;
 }
 
 // Definitions
+void clearScreen() {
+    std::cout << "\033[2J\033[H";
+}
+
+// Returns: 1 = Up, 2 = Down, 3 = Enter, 0 = Other
+int readMenuKey() {
+    termios oldt, newt;
+    tcgetattr(STDIN_FILENO, &oldt);
+    newt = oldt;
+    newt.c_lflag &= ~(ICANON | ECHO);
+    tcsetattr(STDIN_FILENO, TCSANOW, &newt);
+
+    int result = 0;
+    char ch = 0;
+    if (read(STDIN_FILENO, &ch, 1) == 1) {
+        if (ch == 'w' || ch == 'W') {
+            result = 1;
+        } else if (ch == 's' || ch == 'S') {
+            result = 2;
+        } else if (ch == '\n' || ch == '\r') {
+            result = 3;
+        } else if (ch == '\033') {
+            // Arrow key escape sequence: ESC [ A (up) or ESC [ B (down)
+            char seq[2];
+            if (read(STDIN_FILENO, &seq[0], 1) == 1 &&
+                read(STDIN_FILENO, &seq[1], 1) == 1 &&
+                seq[0] == '[') {
+                if (seq[1] == 'A') result = 1;
+                else if (seq[1] == 'B') result = 2;
+            }
+        }
+    }
+
+    tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
+    return result;
+}
+
 void pixelColor(int x, int y, int moonX, int theme, int& r, int& g, int& b) {
     // 1. Ground / street (y = 290..319) with dashed center line
     if (y >= 290) {
         if (y >= 303 && y <= 306 && (x % 24 < 12)) {
             if (theme == 2) {
-                r = 0; g = 230; b = 255;   // Neon cyan stripe
+                r = 0; g = 230; b = 255;
             } else {
-                r = 220; g = 180; b = 50;  // Classic yellow stripe
+                r = 220; g = 180; b = 50;
             }
         } else {
             r = 12; g = 12; b = 18;
@@ -84,22 +147,20 @@ void pixelColor(int x, int y, int moonX, int theme, int& r, int& g, int& b) {
             int state = (wx * 37 + wy * 17) % 5;
 
             if (theme == 2) {
-                // Cyberpunk Neon windows
                 if (state == 0 || state == 1) {
-                    r = 0; g = 240; b = 255;     // Cyan
+                    r = 0; g = 240; b = 255;
                 } else if (state == 2) {
-                    r = 255; g = 60; b = 190;    // Magenta
+                    r = 255; g = 60; b = 190;
                 } else {
-                    r = 25; g = 20; b = 45;      // Off
+                    r = 25; g = 20; b = 45;
                 }
             } else {
-                // Classic / Blood Moon windows
                 if (state == 0 || state == 1) {
-                    r = 255; g = 215; b = 80;    // Warm yellow
+                    r = 255; g = 215; b = 80;
                 } else if (state == 2) {
-                    r = 200; g = 220; b = 255;   // Cool white
+                    r = 200; g = 220; b = 255;
                 } else {
-                    r = 28; g = 32; b = 44;      // Off
+                    r = 28; g = 32; b = 44;
                 }
             }
         } else {
@@ -126,11 +187,11 @@ void pixelColor(int x, int y, int moonX, int theme, int& r, int& g, int& b) {
     int distSq = dx * dx + dy * dy;
     if (distSq <= 32 * 32) {
         if (theme == 3) {
-            r = 230; g = 55; b = 45;   // Blood moon
+            r = 230; g = 55; b = 45;
         } else if (theme == 2) {
-            r = 240; g = 220; b = 255; // Pale lilac moon
+            r = 240; g = 220; b = 255;
         } else {
-            r = 245; g = 240; b = 200; // Classic cream moon
+            r = 245; g = 240; b = 200;
         }
         return;
     }
@@ -178,4 +239,26 @@ void pixelColor(int x, int y, int moonX, int theme, int& r, int& g, int& b) {
             b = 255;
         }
     }
+}
+
+void previewInTerminal(int moonX, int theme) {
+    const int WIDTH = 320;
+    const int HEIGHT = 320;
+    const int STEP = 8; // 40px wide, 20 terminal rows tall
+
+    for (int y = 0; y < HEIGHT; y += STEP * 2) {
+        for (int x = 0; x < WIDTH; x += STEP) {
+            int r1 = 0, g1 = 0, b1 = 0;
+            int r2 = 0, g2 = 0, b2 = 0;
+
+            pixelColor(x, y, moonX, theme, r1, g1, b1);
+            pixelColor(x, y + STEP, moonX, theme, r2, g2, b2);
+
+            std::cout << "\033[38;2;" << r1 << ";" << g1 << ";" << b1 << "m"
+                      << "\033[48;2;" << r2 << ";" << g2 << ";" << b2 << "m"
+                      << "\u2580";
+        }
+        std::cout << "\033[0m\n";
+    }
+    std::cout << "\033[0m\n";
 }
