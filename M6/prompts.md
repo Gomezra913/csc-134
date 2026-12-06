@@ -1,0 +1,24 @@
+## Design card
+- **Path:** Path C (Scene)
+- **One sentence. What will a person see?** A dark city skyline of five skyscrapers with glowing yellow windows under a deep blue night sky and a bright full moon.
+- **Colors (name + RGB):**
+  - Sky top (midnight navy): `10, 15, 40`
+  - Sky horizon (deep indigo): `30, 35, 80`
+  - Moon (pale cream): `245, 240, 200`
+  - Building silhouette (charcoal): `20, 22, 30`
+  - Lit window (warm yellow): `255, 215, 80`
+  - Road / ground (dark slate): `12, 12, 18`
+- **Numbers that matter (grid, sizes, positions):**
+  - Canvas: `320 x 320`
+  - Ground / street: `y = 290` to `319`
+  - Moon circle: center `(250, 70)`, radius `32`
+  - Building 1: `x = 15..75`, top at `y = 140`
+  - Building 2: `x = 70..135`, top at `y = 95`
+  - Building 3: `x = 130..195`, top at `y = 160`
+  - Building 4: `x = 190..260`, top at `y = 110`
+  - Building 5: `x = 255..310`, top at `y = 150`
+  - Window grid: `6 x 8` pixel rectangles repeating every `12` pixels horizontally and `16` pixels vertically inside each building
+- **Sketch or grid:**
+  - Top (`y = 0..289`): Vertical night-sky gradient with a full moon in the upper right.
+  - Midground (`y = 95..289`): Five overlapping dark rectangular skyscrapers filled with neat rows of glowing yellow windows.
+  - Bottom (`y = 290..319`): Solid dark street strip anchoring the buildings.
